@@ -1,8 +1,9 @@
 package api
 
 import (
-	"diploma/pkg/db"
 	"net/http"
+
+	"diploma/pkg/db"
 )
 
 // deleteTaskHandler обрабатывает DELETE-запрос на удаление задачи

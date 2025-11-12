@@ -2,13 +2,20 @@
 package api
 
 import (
-	"diploma/pkg/db"
 	"net/http"
 	"time"
+
+	"diploma/pkg/db"
 )
 
 // doneTaskHandler обрабатывает POST-запрос на отметку задачи выполненной
 func doneTaskHandler(w http.ResponseWriter, r *http.Request) {
+
+	if r.Method != http.MethodPost {
+		writeJson(w, map[string]string{"error": "метод не поддерживается"}, http.StatusMethodNotAllowed)
+		return
+	}
+
 	id := r.URL.Query().Get("id")
 	if id == "" {
 		writeJson(w, map[string]string{"error": "не указан идентификатор задачи"}, http.StatusBadRequest)

@@ -2,10 +2,11 @@
 package api
 
 import (
-	"diploma/pkg/db"
 	"encoding/json"
 	"net/http"
 	"time"
+
+	"diploma/pkg/db"
 )
 
 // updateTaskHandler обрабатывает PUT-запрос на обновление задачи

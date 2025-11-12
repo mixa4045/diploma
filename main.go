@@ -12,6 +12,9 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
+
+	defer db.Close(scheduler)
+
 	// Регистрация API обработчиков
 	api.Init(scheduler)
 

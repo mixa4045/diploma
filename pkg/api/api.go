@@ -2,12 +2,13 @@
 package api
 
 import (
-	"diploma/pkg/db"
 	"encoding/json"
 	"net/http"
+
+	"diploma/pkg/db"
 )
 
-func Init(scheduler *db.DB) {
+func Init(scheduler *db.Storage) {
 	http.HandleFunc("/api/signin", signinHandler)
 	http.HandleFunc("/api/nextdate", nextDateHandler)
 	http.HandleFunc("/api/task", auth(taskHandler))
@@ -35,5 +36,16 @@ func taskHandler(w http.ResponseWriter, r *http.Request) {
 func writeJson(w http.ResponseWriter, data interface{}, statusCode int) {
 	w.Header().Set("Content-Type", "application/json; charset=UTF-8")
 	w.WriteHeader(statusCode)
-	json.NewEncoder(w).Encode(data)
+
+	d, err := json.Marshal(data)
+	if err != nil {
+		http.Error(w, "ошибка сериализации JSON", http.StatusInternalServerError)
+	}
+
+	_, err = w.Write(d)
+	if err != nil {
+		http.Error(w, "ошибка выдачи ответа", http.StatusInternalServerError)
+		return
+	}
+	//json.NewEncoder(w).Encode(data)
 }

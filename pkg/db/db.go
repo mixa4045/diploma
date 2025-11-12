@@ -7,7 +7,7 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-type DB struct {
+type Storage struct {
 	db *sql.DB
 }
 
@@ -33,7 +33,7 @@ func GetDBPath() string {
 
 }
 
-func Init(dbFile string) (*DB, error) {
+func Init(dbFile string) (*Storage, error) {
 	var install bool
 
 	_, err := os.Stat(dbFile)
@@ -53,5 +53,11 @@ func Init(dbFile string) (*DB, error) {
 		}
 	}
 
-	return &DB{db: connectedDB}, nil
+	return &Storage{db: connectedDB}, nil
+}
+
+func Close(d *Storage) {
+	if d.db != nil {
+		d.db.Close()
+	}
 }

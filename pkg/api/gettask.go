@@ -2,8 +2,9 @@
 package api
 
 import (
-	"diploma/pkg/db"
 	"net/http"
+
+	"diploma/pkg/db"
 )
 
 // getTaskHandler обрабатывает GET-запрос на получение задачи по id

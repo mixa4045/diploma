@@ -17,7 +17,7 @@ type Task struct {
 }
 
 // AddTask добавляет задачу в базу данных
-func (d *DB) AddTask(task *Task) (int64, error) {
+func (d *Storage) AddTask(task *Task) (int64, error) {
 	var id int64
 	query := `INSERT INTO scheduler (date, title, comment, repeat) VALUES (?, ?, ?, ?)`
 	res, err := d.db.Exec(query, task.Date, task.Title, task.Comment, task.Repeat)
@@ -32,7 +32,7 @@ func (d *DB) AddTask(task *Task) (int64, error) {
 }
 
 // Tasks возвращает список задач, отсортированных по дате
-func (d *DB) Tasks(limit int) ([]*Task, error) {
+func (d *Storage) Tasks(limit int) ([]*Task, error) {
 	rows, err := d.db.Query(`SELECT id, date, title, comment, repeat FROM scheduler ORDER BY date ASC LIMIT ?`, limit)
 	if err != nil {
 		return nil, fmt.Errorf("failed to query the database: %w", err)
@@ -61,7 +61,7 @@ func (d *DB) Tasks(limit int) ([]*Task, error) {
 }
 
 // GetFilteredTasks позволяет искать задачи по слову или дате
-func (d *DB) GetFilteredTasks(search string, limit int) ([]*Task, error) {
+func (d *Storage) GetFilteredTasks(search string, limit int) ([]*Task, error) {
 	var rows *sql.Rows
 	var err error
 
@@ -101,7 +101,7 @@ func (d *DB) GetFilteredTasks(search string, limit int) ([]*Task, error) {
 }
 
 // GetTask возвращает задачу по её идентификатору
-func (d *DB) GetTask(id string) (*Task, error) {
+func (d *Storage) GetTask(id string) (*Task, error) {
 	query := `SELECT id, date, title, comment, repeat FROM scheduler WHERE id = ?`
 	row := d.db.QueryRow(query, id)
 
@@ -115,7 +115,7 @@ func (d *DB) GetTask(id string) (*Task, error) {
 }
 
 // UpdateTask обновляет параметры задачи по идентификатору
-func (d *DB) UpdateTask(task *Task) error {
+func (d *Storage) UpdateTask(task *Task) error {
 	query := `UPDATE scheduler SET date = ?, title = ?, comment = ?, repeat = ? WHERE id = ?`
 	res, err := d.db.Exec(query, task.Date, task.Title, task.Comment, task.Repeat, task.ID)
 	if err != nil {
@@ -133,7 +133,7 @@ func (d *DB) UpdateTask(task *Task) error {
 	return nil
 }
 
-func (d *DB) DeleteTask(id string) error {
+func (d *Storage) DeleteTask(id string) error {
 	query := `DELETE FROM scheduler WHERE id = ?`
 	res, err := d.db.Exec(query, id)
 	if err != nil {
@@ -152,7 +152,7 @@ func (d *DB) DeleteTask(id string) error {
 }
 
 // UpdateDate обновляет дату задачи по её идентификатору
-func (d *DB) UpdateDate(nextDate string, id string) error {
+func (d *Storage) UpdateDate(nextDate string, id string) error {
 	_, err := d.db.Exec("UPDATE scheduler SET date = ? WHERE id = ?", nextDate, id)
 	if err != nil {
 		return fmt.Errorf("failed to update task date: %v", err)

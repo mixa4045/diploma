@@ -1,11 +1,12 @@
 package api
 
 import (
-	"diploma/pkg/db"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"time"
+
+	"diploma/pkg/db"
 )
 
 func addTaskHandler(w http.ResponseWriter, r *http.Request) {
@@ -45,9 +46,12 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	if afterNow(now, t) {
-		if len(task.Repeat) == 0 {
-			task.Date = now.Format(DateFormat)
+	tStr := t.Format(DateFormat)
+	nowStr := now.Format(DateFormat)
+
+	if tStr < nowStr {
+		if task.Repeat == "" {
+			task.Date = nowStr
 		} else {
 			task.Date = nextDate
 		}
